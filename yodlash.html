@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yodlash">
+<title>🧠 Yodlash Tizimi</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;font-family:Georgia,serif;color:#E8E3DA;background:#0A0F1E;overflow-x:hidden}
+#app{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:24px 16px 100px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.hero{text-align:center;padding-top:8px}
+.hero-emoji{font-size:52px;display:block;margin-bottom:10px}
+.hero-title{font-size:28px;font-weight:700;color:#EEE9E0;letter-spacing:-0.5px}
+.hero-sub{font-size:13px;color:#5A6478;margin-top:8px;line-height:1.5}
+.drop{width:100%;border:2px dashed #1E2A3D;border-radius:18px;background:#0E1625;padding:36px 16px;text-align:center;cursor:pointer;transition:all .2s;user-select:none}
+.drop.over{border-color:#4A9EFF;background:#111D30}
+.drop-icon{font-size:38px;display:block;margin-bottom:10px}
+.drop-label{font-size:15px;color:#B0B8C8;margin-bottom:6px}
+.drop-hint{font-size:12px;color:#3A4558}
+.stats-grid{display:flex;gap:8px;width:100%;flex-wrap:wrap;justify-content:center}
+.stat-card{flex:1 1 86px;min-width:82px;border:1.5px solid;border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:transparent;font-family:Georgia,serif;transition:transform .15s}
+.stat-card:active{transform:scale(.96)}
+.stat-pct{font-size:18px;font-weight:700}
+.stat-num{font-size:24px;font-weight:700;color:#E8E3DA}
+.stat-desc{font-size:11px;color:#5A6478;text-align:center}
+.warn{background:#1A1000;border:1px solid #FF6D00;border-radius:10px;padding:10px 14px;font-size:13px;color:#FFA040;width:100%}
+.warn-btn{background:none;border:none;color:#4A9EFF;cursor:pointer;font-size:13px;text-decoration:underline;padding:0;font-family:Georgia,serif}
+.play-btn{background:linear-gradient(135deg,#1A3FA0,#4A9EFF);border:none;border-radius:14px;color:#fff;font-size:17px;font-weight:700;padding:15px 44px;cursor:pointer;box-shadow:0 4px 20px #1A3FA044;font-family:Georgia,serif;width:100%;max-width:320px}
+.play-btn:active{opacity:.85}
+.top-bar{display:flex;align-items:center;justify-content:space-between;width:100%}
+.top-label{font-size:14px;color:#5A6478}
+.top-count{font-size:12px;color:#3A4558;max-width:60%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back-btn{background:none;border:1px solid #1E2A3D;border-radius:8px;color:#5A6478;padding:7px 14px;cursor:pointer;font-size:13px;font-family:Georgia,serif}
+.card{width:100%;background:#0E1625;border:1px solid #1A2538;border-radius:20px;padding:22px;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card img{max-width:100%;max-height:420px;border-radius:10px;object-fit:contain}
+.card-txt{color:#D5CECC;line-height:1.8;font-size:17px;text-align:center}
+.hint{font-size:14px;color:#5A6478}
+.lvl-row{display:flex;gap:8px;width:100%;flex-wrap:wrap;justify-content:center}
+.lvl-btn{flex:1 1 78px;min-width:74px;border:none;border-radius:12px;padding:12px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:Georgia,serif}
+.lvl-btn:active{opacity:.8;transform:scale(.97)}
+.lvl-pct{font-size:15px;font-weight:700;color:#fff}
+.lvl-desc{font-size:10px;color:rgba(255,255,255,.75);text-align:center}
+.skip-btn{background:none;border:1px solid #1E2A3D;border-radius:10px;color:#3A4558;padding:10px 24px;cursor:pointer;font-size:14px;font-family:Georgia,serif}
+.over-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;width:100%}
+.over-item{background:#0E1625;border:1px solid #1A2538;border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden}
+.over-item img{max-width:100%;max-height:100px;border-radius:8px;object-fit:contain}
+.over-name{font-size:10px;color:#3A4558;text-align:center;word-break:break-word}
+.empty{color:#3A4558;font-size:14px;grid-column:1/-1;text-align:center;padding:40px 0}
+.loading{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0A0F1Eee;gap:20px}
+.spinner{width:44px;height:44px;border:3px solid #1E2A3D;border-top:3px solid #4A9EFF;border-radius:50%;animation:spin .8s linear infinite}
+.load-msg{color:#5A6478;font-size:15px;text-align:center;padding:0 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="loading hidden" id="loading">
+  <div class="spinner"></div>
+  <p class="load-msg" id="load-msg">Yuklanmoqda…</p>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const LEVELS = [
+  {pct:100, label:"100%", color:"#00C853", bg:"#00C85318", desc:"Mukammal"},
+  {pct:80,  label:"80%",  color:"#76D043", bg:"#76D04318", desc:"Yaxshi"},
+  {pct:60,  label:"60%",  color:"#FFD600", bg:"#FFD60018", desc:"O'rtacha"},
+  {pct:40,  label:"40%",  color:"#FF6D00", bg:"#FF6D0018", desc:"Kam"},
+  {pct:20,  label:"20%",  color:"#D50000", bg:"#D5000018", desc:"Bilmayman"},
+];
+
+let cards = [];
+let phase = "home"; // home | rating | study | overview
+let current = null;
+let overviewPct = null;
+
+// Weighted pick
+function weightedPick() {
+  if (!cards.length) return 0;
+  const w = cards.map(c => 120 - (c.level ?? 20));
+  const total = w.reduce((a,b)=>a+b,0);
+  let r = Math.random()*total;
+  for(let i=0;i<cards.length;i++){r-=w[i];if(r<=0)return i;}
+  return cards.length-1;
+}
+
+function readDataURL(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);})}
+function readText(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(file);})}
+
+async function pdfToImages(file){
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data:buf}).promise;
+  const imgs = [];
+  for(let i=1;i<=pdf.numPages;i++){
+    document.getElementById("load-msg").textContent = `PDF o'qilmoqda: ${i}/${pdf.numPages} sahifa…`;
+    const page = await pdf.getPage(i);
+    const vp = page.getViewport({scale:1.8});
+    const canvas = document.createElement("canvas");
+    canvas.width=vp.width; canvas.height=vp.height;
+    await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;
+    imgs.push({src:canvas.toDataURL("image/jpeg",.88), page:i});
+  }
+  return imgs;
+}
+
+async function processFiles(files){
+  const newCards=[];
+  document.getElementById("loading").classList.remove("hidden");
+  for(const file of files){
+    if(file.type==="application/pdf"){
+      document.getElementById("load-msg").textContent=`PDF yuklanmoqda: ${file.name}`;
+      try{
+        const pages=await pdfToImages(file);
+        pages.forEach(({src,page})=>newCards.push({id:Date.now()+Math.random(),type:"image",src,name:`${file.name} · ${page}-bet`,level:null}));
+      }catch(e){console.error(e);}
+    } else if(file.type.startsWith("image/")){
+      const src=await readDataURL(file);
+      newCards.push({id:Date.now()+Math.random(),type:"image",src,name:file.name,level:null});
+    } else if(file.type==="text/plain"){
+      const txt=await readText(file);
+      txt.split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).forEach(chunk=>{
+        newCards.push({id:Date.now()+Math.random(),type:"text",text:chunk,name:file.name,level:null});
+      });
+    }
+  }
+  document.getElementById("loading").classList.add("hidden");
+  if(!newCards.length){render();return;}
+  cards=[...cards,...newCards];
+  const fi=cards.findIndex(c=>c.level===null);
+  if(fi!==-1){current=fi;phase="rating";}
+  else phase="home";
+  render();
+}
+
+function assignLevel(lv){
+  cards[current].level=lv;
+  const next=cards.findIndex((c,i)=>i>current&&c.level===null);
+  if(next!==-1){current=next;}
+  else{current=null;phase="home";}
+  render();
+}
+
+function rateInStudy(lv){
+  cards[current].level=lv;
+  current=weightedPick();
+  render();
+}
+
+function render(){
+  const app=document.getElementById("app");
+  app.innerHTML="";
+
+  if(phase==="home") renderHome(app);
+  else if(phase==="rating") renderRating(app);
+  else if(phase==="study") renderStudy(app);
+  else if(phase==="overview") renderOverview(app);
+}
+
+function renderHome(app){
+  const hero=el("div","hero");
+  hero.innerHTML=`<span class="hero-emoji">🧠</span><h1 class="hero-title">Yodlash Tizimi</h1><p class="hero-sub">PDF yoki rasmlarni yuklang · Zaif joylarni ko'proq mashq qiling</p>`;
+  app.appendChild(hero);
+
+  // Drop zone
+  const drop=el("div","drop");
+  drop.innerHTML=`<span class="drop-icon">📂</span><p class="drop-label">PDF, rasm yoki matn tashlang</p><p class="drop-hint">PDF → har bir sahifa alohida karta bo'ladi</p>`;
+  const fi=document.createElement("input");
+  fi.type="file";fi.multiple=true;fi.accept="application/pdf,image/*,.txt";fi.style.display="none";
+  fi.addEventListener("change",e=>processFiles(Array.from(e.target.files)));
+  drop.appendChild(fi);
+  drop.addEventListener("click",()=>fi.click());
+  drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over");});
+  drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+  drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");processFiles(Array.from(e.dataTransfer.files));});
+  app.appendChild(drop);
+
+  if(!cards.length) return;
+
+  // Stats
+  const grid=el("div","stats-grid");
+  LEVELS.forEach(lv=>{
+    const count=cards.filter(c=>c.level===lv.pct).length;
+    const btn=el("button","stat-card");
+    btn.style.borderColor=lv.color;btn.style.background=lv.bg;
+    btn.innerHTML=`<span class="stat-pct" style="color:${lv.color}">${lv.label}</span><span class="stat-num">${count}</span><span class="stat-desc">${lv.desc}</span>`;
+    btn.addEventListener("click",()=>{overviewPct=lv.pct;phase="overview";render();});
+    grid.appendChild(btn);
+  });
+  app.appendChild(grid);
+
+  const unrated=cards.filter(c=>c.level===null).length;
+  if(unrated>0){
+    const w=el("div","warn");
+    w.innerHTML=`⚠️ ${unrated} ta karta baholanmagan — `;
+    const wb=el("button","warn-btn");wb.textContent="Baholash";
+    wb.addEventListener("click",()=>{current=cards.findIndex(c=>c.level===null);phase="rating";render();});
+    w.appendChild(wb);app.appendChild(w);
+  }
+
+  const pb=el("button","play-btn");pb.textContent="▶ Mashq boshlash";
+  pb.addEventListener("click",()=>{current=weightedPick();phase="study";render();});
+  app.appendChild(pb);
+}
+
+function renderRating(app){
+  const topBar=el("div","top-bar");
+  const rated=cards.filter(c=>c.level!==null).length;
+  topBar.innerHTML=`<span class="top-label">Qanchalik bilasiz?</span><span class="top-count">${rated}/${cards.length}</span>`;
+  app.appendChild(topBar);
+
+  const card=el("div","card");
+  cardContent(card,cards[current]);
+  app.appendChild(card);
+
+  app.appendChild(levelButtons(assignLevel));
+}
+
+function renderStudy(app){
+  const topBar=el("div","top-bar");
+  const back=el("button","back-btn");back.textContent="← Orqaga";
+  back.addEventListener("click",()=>{phase="home";render();});
+  const nm=el("span","top-count");nm.textContent=cards[current]?.name||"";
+  topBar.appendChild(back);topBar.appendChild(nm);
+  app.appendChild(topBar);
+
+  const card=el("div","card");
+  cardContent(card,cards[current]);
+  app.appendChild(card);
+
+  const hint=el("p","hint");hint.textContent="Bu safar qanchalik bildingiz?";
+  app.appendChild(hint);
+  app.appendChild(levelButtons(rateInStudy));
+
+  const skip=el("button","skip-btn");skip.textContent="O'tkazib yuborish →";
+  skip.addEventListener("click",()=>{current=weightedPick();render();});
+  app.appendChild(skip);
+}
+
+function renderOverview(app){
+  const topBar=el("div","top-bar");
+  const back=el("button","back-btn");back.textContent="← Orqaga";
+  back.addEventListener("click",()=>{phase="home";render();});
+  const lv=LEVELS.find(l=>l.pct===overviewPct);
+  const cnt=cards.filter(c=>c.level===overviewPct).length;
+  const nm=el("span","top-count");nm.textContent=`${lv.label} · ${cnt} ta`;
+  topBar.appendChild(back);topBar.appendChild(nm);
+  app.appendChild(topBar);
+
+  const grid=el("div","over-grid");
+  const filtered=cards.filter(c=>c.level===overviewPct);
+  if(!filtered.length){
+    const e=el("p","empty");e.textContent="Bu darajada hech qanday karta yo'q";
+    grid.appendChild(e);
+  } else {
+    filtered.forEach(card=>{
+      const item=el("div","over-item");
+      cardContent(item,card,true);
+      const nm=el("p","over-name");nm.textContent=card.name;
+      item.appendChild(nm);grid.appendChild(item);
+    });
+  }
+  app.appendChild(grid);
+}
+
+function cardContent(container,card,small){
+  if(!card) return;
+  if(card.type==="image"){
+    const img=document.createElement("img");
+    img.src=card.src;img.alt=card.name;
+    img.style.maxHeight=small?"100px":"420px";
+    container.appendChild(img);
+  } else {
+    const p=el("p","card-txt");
+    p.style.fontSize=small?"12px":"17px";
+    p.textContent=card.text;
+    container.appendChild(p);
+  }
+}
+
+function levelButtons(onClick){
+  const row=el("div","lvl-row");
+  LEVELS.forEach(lv=>{
+    const btn=el("button","lvl-btn");
+    btn.style.background=lv.color;
+    btn.innerHTML=`<span class="lvl-pct">${lv.label}</span><span class="lvl-desc">${lv.desc}</span>`;
+    btn.addEventListener("click",()=>onClick(lv.pct));
+    row.appendChild(btn);
+  });
+  return row;
+}
+
+function el(tag,cls){const e=document.createElement(tag);if(cls)e.className=cls;return e;}
+
+render();
+</script>
+</body>
+</html>
